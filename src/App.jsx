@@ -15,6 +15,7 @@ export default function App() {
   const [tableCount,     setTableCount]     = useState(0)
   const [schema,         setSchema]         = useState("")
   const [showSchema,     setShowSchema]     = useState(false)
+  const [demoQuestions,  setDemoQuestions]  = useState([])
 
   function handleResult(data) {
     setResult(data)
@@ -28,6 +29,12 @@ export default function App() {
     setShowSchema(true)
     setResult(null)
     setHistoryTrigger(t => t + 1)
+    // Demo mode pre-loads suggested questions
+    if (data.demo_questions) {
+      setDemoQuestions(data.demo_questions)
+    } else {
+      setDemoQuestions([])
+    }
   }
 
   function handleHistorySelect(item) {
@@ -105,6 +112,7 @@ export default function App() {
                 onLoading={setLoading}
                 loading={loading}
                 hasDB={!!currentDB}
+                demoQuestions={demoQuestions}
               />
             </div>
 

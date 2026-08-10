@@ -11,7 +11,7 @@ const PLACEHOLDERS = [
   "What is the average salary by department?",
 ]
 
-export default function QueryInput({ onResult, onLoading, loading, hasDB }) {
+export default function QueryInput({ onResult, onLoading, loading, hasDB, demoQuestions = [] }) {
   const [question, setQuestion]     = useState("")
   const [suggestions, setSuggestions] = useState([])
   const [error, setError]           = useState("")
