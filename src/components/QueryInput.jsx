@@ -7,16 +7,15 @@ const PLACEHOLDERS = [
   "Which student scored highest in Physics?",
   "Show total revenue by product category...",
   "How many orders were placed last month?",
-  "Find the top 5 customers by revenue...",
-  "What is the average salary by department?",
+  "Find the top 5 employees by salary...",
+  "What is the average rating by department?",
 ]
 
-export default function QueryInput({ onResult, onLoading, loading, hasDB, demoQuestions = [] }) {
-  const [question, setQuestion]     = useState("")
-  const [suggestions, setSuggestions] = useState([])
-  const [error, setError]           = useState("")
+export default function QueryInput({ onResult, onLoading, loading, hasDB, suggestions = [] }) {
+  const [question,    setQuestion]    = useState("")
+  const [error,       setError]       = useState("")
   const [placeholder, setPlaceholder] = useState(PLACEHOLDERS[0])
-  const [focused, setFocused]       = useState(false)
+  const [focused,     setFocused]     = useState(false)
   const inputRef = useRef()
 
   // Rotate placeholder text
@@ -28,12 +27,6 @@ export default function QueryInput({ onResult, onLoading, loading, hasDB, demoQu
     }, 3000)
     return () => clearInterval(id)
   }, [])
-
-  // Load suggestions when DB is uploaded
-  useEffect(() => {
-    if (!hasDB) return
-    axios.get(`${API}/suggest`).then(r => setSuggestions(r.data.suggestions || [])).catch(() => {})
-  }, [hasDB])
 
   async function handleSubmit() {
     const q = question.trim()
@@ -51,17 +44,19 @@ export default function QueryInput({ onResult, onLoading, loading, hasDB, demoQu
     }
   }
 
+  // Show only 3 suggestions, full text visible — no truncation
+  const visibleChips = suggestions.slice(0, 3)
+
   return (
     <div className="space-y-4">
-      {/* Main input */}
+
+      {/* Input row */}
       <div className={`relative transition-all duration-300 ${focused ? "scale-[1.01]" : ""}`}>
-        {/* Glow behind input when focused */}
         {focused && (
-          <div className="absolute -inset-0.5 rounded-2xl bg-gradient-to-r from-cyan-500/20 via-indigo-500/20 to-emerald-500/20 blur-md transition-opacity" />
+          <div className="absolute -inset-0.5 rounded-2xl bg-gradient-to-r from-cyan-500/20 via-indigo-500/20 to-emerald-500/20 blur-md" />
         )}
-        <div className="relative flex items-center gap-2 bg-[#111827] border border-[#1e2a3a] rounded-2xl p-2 pl-4 transition-all"
-          style={{ borderColor: focused ? "rgba(110,231,247,0.3)" : undefined }}>
-          {/* Icon */}
+        <div className="relative flex items-center gap-2 bg-[#111827] border rounded-2xl p-2 pl-4 transition-all"
+          style={{ borderColor: focused ? "rgba(110,231,247,0.3)" : "#1e2a3a" }}>
           <span className="text-[#6ee7f7] text-lg flex-shrink-0">⚡</span>
           <input
             ref={inputRef}
@@ -75,22 +70,17 @@ export default function QueryInput({ onResult, onLoading, loading, hasDB, demoQu
             disabled={loading || !hasDB}
             className="flex-1 bg-transparent text-slate-100 placeholder-slate-600 text-[15px] focus:outline-none disabled:opacity-40 py-2"
           />
-          {/* Loading spinner */}
           {loading && (
             <div className="flex items-center gap-2 px-3 text-xs text-[#6ee7f7]">
               <div className="w-4 h-4 border-2 border-[#6ee7f7] border-t-transparent rounded-full animate-spin" />
               <span className="hidden sm:block font-mono">querying...</span>
             </div>
           )}
-          {/* Submit */}
           <button
             onClick={handleSubmit}
             disabled={loading || !question.trim() || !hasDB}
             className="flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm transition-all disabled:opacity-30 disabled:cursor-not-allowed"
-            style={{
-              background: "linear-gradient(135deg, #6ee7f7, #818cf8)",
-              color: "#080b14",
-            }}
+            style={{ background: "linear-gradient(135deg, #6ee7f7, #818cf8)", color: "#080b14" }}
           >
             Run Query
           </button>
@@ -111,41 +101,43 @@ export default function QueryInput({ onResult, onLoading, loading, hasDB, demoQu
         </div>
       )}
 
-      {/* Suggestion chips */}
-      {suggestions.length > 0 && hasDB && (
-        <div className="fade-in">
-          <p className="text-[10px] text-[#334155] uppercase tracking-widest mb-2 font-mono">
-            suggested queries
+      {/* Suggestion chips — max 3, full text, no truncation */}
+      {visibleChips.length > 0 && hasDB && (
+        <div className="fade-in space-y-2">
+          <p className="text-[10px] uppercase tracking-widest font-mono" style={{ color: "#334155" }}>
+            try asking
           </p>
-          <div className="flex flex-wrap gap-2">
-            {suggestions.map((s, i) => (
+          <div className="flex flex-col gap-2">
+            {visibleChips.map((s, i) => (
               <button
                 key={i}
                 onClick={() => { setQuestion(s); inputRef.current?.focus() }}
                 disabled={loading}
-                className="px-3 py-1.5 text-xs rounded-lg border transition-all disabled:opacity-40 font-mono max-w-[220px] truncate"
+                className="text-left px-4 py-2.5 rounded-xl border text-sm transition-all disabled:opacity-40"
                 style={{
-                  background: "rgba(110,231,247,0.04)",
-                  borderColor: "rgba(110,231,247,0.12)",
-                  color: "#94a3b8",
+                  background: "rgba(110,231,247,0.03)",
+                  borderColor: "rgba(110,231,247,0.1)",
+                  color: "#64748b",
                 }}
                 onMouseEnter={e => {
-                  e.target.style.borderColor = "rgba(110,231,247,0.3)"
-                  e.target.style.color = "#e2e8f0"
-                  e.target.style.background = "rgba(110,231,247,0.08)"
+                  e.currentTarget.style.borderColor = "rgba(110,231,247,0.25)"
+                  e.currentTarget.style.color = "#e2e8f0"
+                  e.currentTarget.style.background = "rgba(110,231,247,0.07)"
                 }}
                 onMouseLeave={e => {
-                  e.target.style.borderColor = "rgba(110,231,247,0.12)"
-                  e.target.style.color = "#94a3b8"
-                  e.target.style.background = "rgba(110,231,247,0.04)"
+                  e.currentTarget.style.borderColor = "rgba(110,231,247,0.1)"
+                  e.currentTarget.style.color = "#64748b"
+                  e.currentTarget.style.background = "rgba(110,231,247,0.03)"
                 }}
               >
+                <span style={{ color: "#6ee7f7", marginRight: "8px" }}>→</span>
                 {s}
               </button>
             ))}
           </div>
         </div>
       )}
+
     </div>
   )
 }
