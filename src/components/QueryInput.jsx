@@ -123,7 +123,7 @@ export default function QueryInput({ onResult, onLoading, loading, hasDB, demoQu
                 key={i}
                 onClick={() => { setQuestion(s); inputRef.current?.focus() }}
                 disabled={loading}
-                className="px-3 py-1.5 text-xs rounded-lg border transition-all disabled:opacity-40 font-mono"
+                className="px-3 py-1.5 text-xs rounded-lg border transition-all disabled:opacity-40 font-mono max-w-[220px] truncate"
                 style={{
                   background: "rgba(110,231,247,0.04)",
                   borderColor: "rgba(110,231,247,0.12)",
