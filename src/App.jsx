@@ -25,7 +25,6 @@ export default function App() {
     if (data) setHistoryTrigger(t => t + 1)
   }
 
-  // Fetch 3 fresh suggestions from Gemini for whatever DB was just loaded
   function handleUpload(data) {
     setCurrentDB(data.tables?.join(", ") || "uploaded.db")
     setTableCount(data.table_count || 0)
@@ -33,8 +32,8 @@ export default function App() {
     setShowSchema(true)
     setResult(null)
     setHistoryTrigger(t => t + 1)
-    // Suggestions come directly in the upload/demo response — instant, no extra call
-    setSuggestions((data.suggestions || data.demo_questions || []).slice(0, 3))
+    // Suggestions come directly in upload/demo response — instant, no extra API call
+    setSuggestions((data.suggestions || []).slice(0, 3))
   }
 
   function handleHistorySelect(item) {
@@ -68,7 +67,7 @@ export default function App() {
           <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full text-[11px] font-mono"
             style={{ background: "rgba(52,211,153,0.06)", border: "1px solid rgba(52,211,153,0.15)", color: "#34d399" }}>
             <span className="w-1.5 h-1.5 rounded-full pulse-dot" style={{ background: "#34d399" }} />
-            gemini-3.1-flash-lite
+            gemini-2.5-flash
           </div>
           <button onClick={() => setSidebarOpen(o => !o)}
             className="px-3 py-1.5 rounded-lg text-xs font-mono transition-all"

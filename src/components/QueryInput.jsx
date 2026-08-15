@@ -6,9 +6,9 @@ const API = "https://sqlsense-backend.onrender.com"
 const PLACEHOLDERS = [
   "Which student scored highest in Physics?",
   "Show total revenue by product category...",
-  "How many orders were placed last month?",
-  "Find the top 5 employees by salary...",
-  "What is the average rating by department?",
+  "How many orders placed last month?",
+  "Find top 5 employees by salary...",
+  "Average rating per department?",
 ]
 
 export default function QueryInput({ onResult, onLoading, loading, hasDB, suggestions = [] }) {
@@ -18,7 +18,6 @@ export default function QueryInput({ onResult, onLoading, loading, hasDB, sugges
   const [focused,     setFocused]     = useState(false)
   const inputRef = useRef()
 
-  // Rotate placeholder text
   useEffect(() => {
     let i = 0
     const id = setInterval(() => {
@@ -44,7 +43,6 @@ export default function QueryInput({ onResult, onLoading, loading, hasDB, sugges
     }
   }
 
-  // Show only 3 suggestions, full text visible — no truncation
   const visibleChips = suggestions.slice(0, 3)
 
   return (
@@ -89,19 +87,20 @@ export default function QueryInput({ onResult, onLoading, loading, hasDB, sugges
 
       {/* No DB warning */}
       {!hasDB && (
-        <p className="text-xs text-[#64748b] text-center">
+        <p className="text-xs text-center" style={{ color: "#475569" }}>
           ↑ Upload a SQLite database from the sidebar to start querying
         </p>
       )}
 
       {/* Error */}
       {error && (
-        <div className="slide-up px-4 py-3 rounded-xl text-sm text-red-400 border border-red-900/50 bg-red-950/20">
+        <div className="slide-up px-4 py-3 rounded-xl text-sm border"
+          style={{ background: "rgba(248,113,113,0.06)", borderColor: "rgba(248,113,113,0.2)", color: "#f87171" }}>
           {error}
         </div>
       )}
 
-      {/* Suggestion chips — max 3, full text, no truncation */}
+      {/* Suggestion chips — stacked, full text, wrap inside box */}
       {visibleChips.length > 0 && hasDB && (
         <div className="fade-in space-y-2">
           <p className="text-[10px] uppercase tracking-widest font-mono" style={{ color: "#334155" }}>
@@ -120,7 +119,7 @@ export default function QueryInput({ onResult, onLoading, loading, hasDB, sugges
                   color: "#64748b",
                   whiteSpace: "normal",
                   wordBreak: "break-word",
-                  lineHeight: "1.5",
+                  lineHeight: "1.6",
                 }}
                 onMouseEnter={e => {
                   e.currentTarget.style.borderColor = "rgba(110,231,247,0.25)"
